@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Add employee' if mode == 'add' else 'Edit employee' }}{% endblock %}
+
+{% macro field(name, label, type='text', required=True, hint='', attrs='') -%}
+<div class="field {{ 'has-error' if errors.get(name) }}">
+  <label for="{{ name }}">{{ label }}{% if not required %} <span class="muted">(optional)</span>{% endif %}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ form.get(name) if form.get(name) is not none else '' }}"
+         {{ 'required' if required }} {{ attrs|safe }} {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-msg"{% endif %}>
+  {% if errors.get(name) %}<p class="field-msg" id="{{ name }}-msg">{{ errors[name] }}</p>
+  {% elif hint %}<p class="field-hint">{{ hint }}</p>{% endif %}
+</div>
+{%- endmacro %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{{ 'Add employee' if mode == 'add' else 'Edit ' ~ employee.first_name ~ ' ' ~ employee.last_name }}</h1>
+</div>
+
+{% if errors %}
+<div class="flash flash-error" role="alert">Some details need fixing. Check the highlighted fields below.</div>
+{% endif %}
+
+<form class="panel form-grid" method="post" novalidate data-validate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+  {{ field('first_name', 'First name', attrs='maxlength="50" autocomplete="given-name"') }}
+  {{ field('last_name', 'Last name', attrs='maxlength="50" autocomplete="family-name"') }}
+  {{ field('email', 'Email', type='email', attrs='maxlength="120" autocomplete="off"') }}
+  {{ field('phone', 'Phone', type='tel', required=False, hint='Digits, spaces, + and - are fine.', attrs='maxlength="20"') }}
+  {{ field('job_title', 'Job title', attrs='maxlength="80"') }}
+
+  <div class="field {{ 'has-error' if errors.get('department_id') }}">
+    <label for="department_id">Department</label>
+    <select id="department_id" name="department_id" required>
+      <option value="">Choose a department</option>
+      {% for d in departments %}
+      <option value="{{ d.id }}" {{ 'selected' if form.get('department_id')|string == d.id|string }}>{{ d.name }}</option>
+      {% endfor %}
+    </select>
+    {% if errors.get('department_id') %}<p class="field-msg">{{ errors['department_id'] }}</p>
+    {% elif not departments %}<p class="field-hint">No departments exist yet. <a href="{{ url_for('departments') }}">Add one first.</a></p>{% endif %}
+  </div>
+
+  {{ field('salary', 'Salary (₹ per year)', type='number', attrs='min="0" max="99999999.99" step="0.01" inputmode="decimal"') }}
+  {{ field('hire_date', 'Hire date', type='date', attrs='max="' ~ today ~ '"') }}
+
+  <div class="field {{ 'has-error' if errors.get('status') }}">
+    <label for="status">Status</label>
+    <select id="status" name="status" required>
+      {% for s in statuses %}
+      <option value="{{ s }}" {{ 'selected' if form.get('status') == s }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    {% if errors.get('status') %}<p class="field-msg">{{ errors['status'] }}</p>{% endif %}
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">{{ 'Add employee' if mode == 'add' else 'Save changes' }}</button>
+    <a class="btn btn-link" href="{{ url_for('employees') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

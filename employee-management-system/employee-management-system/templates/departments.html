@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Departments{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Departments</h1></div>
+
+<div class="two-col wide-left">
+  <section class="panel">
+    {% if rows %}
+    <div class="table-wrap flush">
+      <table>
+        <thead><tr><th>Department</th><th>Location</th><th class="num">Employees</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+          {% for d in rows %}
+          <tr>
+            <td><strong>{{ d.name }}</strong></td>
+            <td>{{ d.location or '' }}</td>
+            <td class="num"><a href="{{ url_for('employees', department=d.id) }}">{{ d.headcount }}</a></td>
+            <td class="actions">
+              <form method="post" action="{{ url_for('delete_department', department_id=d.id) }}"
+                    data-confirm="Delete the {{ d.name }} department?">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <button type="submit" class="link-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="empty">No departments yet. Add the first one using the form.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Add a department</h2>
+    <form method="post" action="{{ url_for('add_department') }}" data-validate novalidate>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="field {{ 'has-error' if error }}">
+        <label for="name">Name</label>
+        <input id="name" name="name" required maxlength="80" value="{{ form.get('name', '') }}">
+        {% if error %}<p class="field-msg">{{ error }}</p>{% endif %}
+      </div>
+      <div class="field">
+        <label for="location">Location <span class="muted">(optional)</span></label>
+        <input id="location" name="location" maxlength="80" value="{{ form.get('location', '') }}">
+      </div>
+      <button class="btn btn-primary" type="submit">Add department</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

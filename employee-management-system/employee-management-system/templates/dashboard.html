@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <a class="btn btn-primary" href="{{ url_for('add_employee') }}">Add employee</a>
+</div>
+
+<section class="figures">
+  <div><span class="figure">{{ stats.total or 0 }}</span><span class="figure-label">Employees</span></div>
+  <div><span class="figure">{{ stats.active or 0 }}</span><span class="figure-label">Currently active</span></div>
+  <div><span class="figure">{{ dept_count }}</span><span class="figure-label">Departments</span></div>
+  <div><span class="figure">{{ stats.avg_salary | money }}</span><span class="figure-label">Average salary</span></div>
+</section>
+
+<div class="two-col">
+  <section class="panel">
+    <h2>Headcount by department</h2>
+    {% if by_department %}
+    <ul class="bars">
+      {% for d in by_department %}
+      <li>
+        <a href="{{ url_for('employees', department=d.id) }}" class="bar-name">{{ d.name }}</a>
+        <span class="bar-track"><span class="bar-fill" style="width: {{ (d.headcount / max_headcount * 100) | round(1) }}%"></span></span>
+        <span class="bar-value">{{ d.headcount }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No departments yet. <a href="{{ url_for('departments') }}">Add a department</a> to get started.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Recently hired</h2>
+    {% if recent %}
+    <ul class="recent">
+      {% for e in recent %}
+      <li>
+        <a href="{{ url_for('edit_employee', employee_id=e.id) }}">{{ e.first_name }} {{ e.last_name }}</a>
+        <span class="muted">{{ e.job_title }}, {{ e.department_name }}</span>
+        <span class="muted date">{{ e.hire_date | fmt_date }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No employees yet. <a href="{{ url_for('add_employee') }}">Add the first employee.</a></p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
